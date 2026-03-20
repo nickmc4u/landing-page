@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIZUALE — Fotografie & Video</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #080808;
+  --white: #f4f1ea;
+  --accent: #e03d1a;
+  --accent2: #f0a500;
+  --gray: #1a1a1a;
+  --mid: #888;
+  --border: #1e1e1e;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s ease;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(224,61,26,0.5);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+}
+.cursor-ring.expand {
+  width: 60px; height: 60px;
+  border-color: var(--accent);
+  background: rgba(224,61,26,0.05);
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 4rem;
+  transition: background 0.4s, backdrop-filter 0.4s;
+}
+nav.scrolled {
+  background: rgba(8,8,8,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1e1e1e;
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  text-decoration: none;
+}
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 100%;
+  height: 1px;
+  background: var(--accent);
+  transition: right 0.3s ease;
+}
+.nav-links a:hover { opacity: 1; }
+.nav-links a:hover::after { right: 0; }
+
+/* HAMBURGER */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 200;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 26px; height: 2px;
+  background: var(--white);
+  transition: all 0.3s ease;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 150;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  color: var(--white);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.2s;
+}
+.mobile-menu a:hover { color: var(--accent); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 4rem 5rem;
+  position: relative;
+  z-index: 2;
+}
+.hero-tag {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.1s forwards;
+}
+.hero-tag::before {
+  content: '';
+  display: block;
+  width: 2rem; height: 2px;
+  background: var(--accent);
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4.5rem, 8.5vw, 9.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.25s forwards;
+}
+.hero-title .outline {
+  -webkit-text-stroke: 2px var(--white);
+  color: transparent;
+}
+.hero-desc {
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--mid);
+  max-width: 380px;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.4s forwards;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--accent);
+  color: var(--white);
+  text-decoration: none;
+  padding: 1rem 2rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: background 0.25s, transform 0.25s;
+  width: fit-content;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.55s forwards;
+}
+.hero-cta:hover { background: #bf3015; transform: translateX(6px); }
+
+.hero-right {
+  position: relative;
+  overflow: hidden;
+  background: var(--gray);
+}
+.hero-right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent, transparent 30px,
+    rgba(255,255,255,0.012) 30px,
+    rgba(255,255,255,0.012) 60px
+  );
+}
+.hero-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hero-img-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  opacity: 0.25;
+}
+.hero-img-icon {
+  width: 64px; height: 64px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-counter {
+  position: absolute;
+  bottom: 4rem; right: 3rem;
+  text-align: right;
+}
+.hero-counter-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--accent);
+}
+.hero-counter-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.hero-scroll {
+  position: absolute;
+  bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.4;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  z-index: 5;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: var(--white);
+  animation: scrollDown 1.6s ease-in-out infinite;
+}
+@keyframes scrollDown {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  51%  { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* MARQUEE */
+.marquee-section {
+  overflow: hidden;
+  padding: 1rem 0;
+  background: var(--accent);
+  border-top: 1px solid rgba(0,0,0,0.2);
+  border-bottom: 1px solid rgba(0,0,0,0.2);
+}
+.marquee-track {
+  display: flex;
+  gap: 3rem;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+.marquee-dot {
+  width: 5px; height: 5px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* SECTION COMMON */
+.section-tag {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.8rem, 4.5vw, 4.8rem);
+  line-height: 0.95;
+  color: var(--white);
+}
+.section-link {
+  color: var(--mid);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #333;
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.section-link:hover { color: var(--white); border-color: var(--white); }
+
+/* SERVICES */
+.services { padding: 8rem 4rem; }
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #1e1e1e;
+  border: 1px solid #1e1e1e;
+}
+.service-card {
+  background: var(--black);
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+  cursor: default;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 100%;
+  height: 2px;
+  background: var(--accent);
+  transition: right 0.4s ease;
+}
+.service-card:hover { background: #0e0e0e; }
+.service-card:hover::before { right: 0; }
+.service-card:hover .service-num { color: var(--accent); }
+.service-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: #181818;
+  line-height: 1;
+  margin-bottom: 2rem;
+  transition: color 0.35s;
+}
+.service-icon-line {
+  width: 2.5rem; height: 2px;
+  background: var(--accent);
+  margin-bottom: 1.5rem;
+}
+.service-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+.service-desc {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--mid);
+}
+
+/* GALLERY */
+.gallery { padding: 0 4rem 8rem; }
+.gallery-header { margin-bottom: 3rem; }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(3, 220px);
+  gap: 6px;
+}
+.gallery-item {
+  background: var(--gray);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+.gallery-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(8,8,8,0);
+  transition: background 0.35s;
+}
+.gallery-item:hover::after { background: rgba(224,61,26,0.18); }
+.g1 { grid-column: 1/6; grid-row: 1/3; }
+.g2 { grid-column: 6/9; grid-row: 1/2; }
+.g3 { grid-column: 9/13; grid-row: 1/2; }
+.g4 { grid-column: 6/10; grid-row: 2/4; }
+.g5 { grid-column: 10/13; grid-row: 2/3; }
+.g6 { grid-column: 1/4; grid-row: 3/4; }
+.g7 { grid-column: 4/6; grid-row: 3/4; }
+.g8 { grid-column: 10/13; grid-row: 3/4; }
+
+.gallery-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.gp-dark  { background: #141414; }
+.gp-mid   { background: #1d1d1d; }
+.gp-light { background: #242424; }
+.gallery-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg, transparent, transparent 18px,
+    rgba(255,255,255,0.018) 18px,
+    rgba(255,255,255,0.018) 36px
+  );
+}
+.gp-icon {
+  opacity: 0.15;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.5rem;
+  z-index: 1;
+  position: relative;
+}
+.g-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+  opacity: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  transition: opacity 0.3s;
+  z-index: 2;
+}
+.gallery-item:hover .g-label { opacity: 1; }
+
+.gallery-cta-row {
+  margin-top: 2rem;
+  display: flex; justify-content: center;
+}
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 1rem;
+  border: 1px solid #333;
+  color: var(--white);
+  text-decoration: none;
+  padding: 1rem 2.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: border-color 0.25s, background 0.25s;
+}
+.btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.04); }
+
+/* ABOUT */
+.about {
+  padding: 8rem 4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7rem;
+  align-items: center;
+  border-top: 1px solid #1a1a1a;
+}
+.about-img-wrap { position: relative; }
+.about-img-box {
+  width: 100%; aspect-ratio: 4/5;
+  background: var(--gray);
+  position: relative; overflow: hidden;
+}
+.about-accent-box {
+  position: absolute;
+  bottom: -2rem; right: -2rem;
+  width: 160px; height: 160px;
+  background: var(--accent); z-index: -1;
+}
+.about-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #1e1e1e;
+  border: 1px solid #1e1e1e;
+  margin-top: 3rem;
+}
+.stat-box {
+  background: #0d0d0d;
+  padding: 1.5rem; text-align: center;
+  transition: background 0.3s;
+}
+.stat-box:hover { background: #131313; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  color: var(--accent); line-height: 1;
+}
+.stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid); margin-top: 0.3rem;
+}
+.about-content .section-title { margin-bottom: 1.5rem; }
+.about-body {
+  font-size: 0.98rem;
+  line-height: 1.85;
+  color: var(--mid);
+  margin-bottom: 1.75rem;
+}
+.about-sig {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 2rem;
+  color: var(--white); opacity: 0.65;
+  margin-top: 2rem;
+}
+
+/* EXPERIENCE */
+.experience {
+  padding: 8rem 4rem;
+  background: #060606;
+  border-top: 1px solid #1a1a1a;
+}
+.experience-header { margin-bottom: 4rem; }
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #1a1a1a;
+  border: 1px solid #1a1a1a;
+}
+.exp-card {
+  background: #080808;
+  padding: 2.5rem;
+  position: relative;
+  transition: background 0.3s;
+}
+.exp-card:hover { background: #0e0e0e; }
+.exp-icon {
+  width: 3rem; height: 3rem;
+  border: 1px solid #2a2a2a;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s;
+}
+.exp-card:hover .exp-icon { border-color: var(--accent); }
+.exp-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.exp-client {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.exp-desc {
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: var(--mid);
+}
+
+/* PROCESS */
+.process {
+  padding: 8rem 4rem;
+  background: #0b0b0b;
+}
+.process-header { margin-bottom: 4rem; text-align: center; }
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+}
+.process-steps::before {
+  content: '';
+  position: absolute;
+  top: 2.5rem;
+  left: 12.5%; right: 12.5%;
+  height: 1px;
+  background: #2a2a2a;
+}
+.process-step {
+  padding: 0 2rem;
+  text-align: center;
+  position: relative;
+}
+.step-dot {
+  width: 5rem; height: 5rem;
+  border-radius: 50%;
+  background: var(--black);
+  border: 1px solid #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 2rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  color: var(--accent);
+  position: relative; z-index: 1;
+  transition: border-color 0.3s, background 0.3s, color 0.3s;
+}
+.process-step:hover .step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+.step-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  margin-bottom: 0.75rem;
+}
+.step-desc {
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: var(--mid);
+}
+
+/* TESTIMONIALS */
+.testimonials {
+  padding: 8rem 4rem;
+  border-top: 1px solid #1a1a1a;
+}
+.testimonials-header { margin-bottom: 4rem; }
+.testimonials-track { overflow: hidden; position: relative; }
+.testimonials-inner {
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.testimonial-card {
+  min-width: 100%;
+  padding: 3rem;
+  border: 1px solid #1e1e1e;
+}
+.t-quote {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3.5rem;
+  color: var(--accent); line-height: 1;
+  margin-bottom: 1rem;
+}
+.t-text {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: #aaa; margin-bottom: 2rem;
+  font-style: italic;
+  max-width: 700px;
+}
+.t-author {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--white);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.t-role {
+  font-size: 0.72rem;
+  color: var(--mid);
+  margin-top: 0.25rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.testimonial-controls {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  align-items: center;
+}
+.t-btn {
+  width: 3rem; height: 3rem;
+  border: 1px solid #333;
+  background: transparent;
+  color: var(--white);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+.t-btn:hover { border-color: var(--accent); background: rgba(224,61,26,0.08); }
+.t-indicators {
+  display: flex; gap: 0.6rem;
+}
+.t-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #333;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.t-dot.active { background: var(--accent); }
+
+/* CONTACT */
+.contact {
+  padding: 8rem 4rem;
+  background: var(--accent);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8rem;
+  align-items: center;
+}
+.contact-left .section-tag { color: rgba(0,0,0,0.5); }
+.contact-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 6vw, 7rem);
+  line-height: 0.92;
+  color: var(--black); margin-bottom: 1.5rem;
+}
+.contact-desc {
+  font-size: 0.98rem; line-height: 1.75;
+  color: rgba(0,0,0,0.62); margin-bottom: 2rem;
+}
+.contact-email {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  color: var(--black); letter-spacing: 0.05em;
+}
+.contact-form {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.form-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: rgba(0,0,0,0.12);
+  border: 1px solid rgba(0,0,0,0.2);
+  color: var(--black);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.form-input::placeholder { color: rgba(0,0,0,0.45); }
+.form-input:focus { border-color: rgba(0,0,0,0.55); background: rgba(0,0,0,0.18); }
+textarea.form-input { resize: none; height: 120px; }
+.btn-dark {
+  background: var(--black); color: var(--white);
+  border: none;
+  padding: 1rem 2.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+  align-self: flex-start;
+}
+.btn-dark:hover { opacity: 0.82; transform: translateX(4px); }
+
+/* FORM SUCCESS */
+.form-success {
+  display: none;
+  text-align: center;
+  padding: 3rem 2rem;
+  border: 1px solid rgba(0,0,0,0.2);
+}
+.form-success.show { display: block; }
+.form-success-icon {
+  font-size: 3rem; margin-bottom: 1rem;
+}
+.form-success h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem; color: var(--black);
+}
+.form-success p {
+  font-size: 0.9rem; color: rgba(0,0,0,0.6); margin-top: 0.5rem;
+}
+
+/* FOOTER */
+footer {
+  padding: 3rem 4rem;
+  border-top: 1px solid #1a1a1a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem; letter-spacing: 0.1em;
+  color: var(--white); text-decoration: none;
+}
+.footer-copy {
+  font-size: 0.72rem; color: var(--mid);
+  letter-spacing: 0.08em;
+}
+.footer-socials { display: flex; gap: 1.5rem; }
+.footer-socials a {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-socials a:hover { color: var(--white); }
+
+/* REVEAL ANIMATION */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.35s; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .exp-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+  nav { padding: 1.5rem 2rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { display: none; }
+  .hero-left { padding: 8rem 2rem 5rem; }
+  .services, .gallery, .about, .process, .testimonials, .contact, .experience { padding: 5rem 2rem; }
+  .services-grid, .exp-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .process-steps::before { display: none; }
+  .about { grid-template-columns: 1fr; gap: 3rem; }
+  .contact { grid-template-columns: 1fr; gap: 3rem; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+  .g1,.g2,.g3,.g4,.g5,.g6,.g7,.g8 { grid-column: auto; grid-row: auto; height: 200px; }
+  .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+}
+@media (max-width: 480px) {
+  .about-stats { grid-template-columns: 1fr 1fr; }
+  .process-steps { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#servicii" onclick="closeMobileMenu()">Servicii</a>
+  <a href="#galerie" onclick="closeMobileMenu()">Galerie</a>
+  <a href="#experiente" onclick="closeMobileMenu()">Experiențe</a>
+  <a href="#despre" onclick="closeMobileMenu()">Despre</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Vizuale.</a>
+  <ul class="nav-links">
+    <li><a href="#servicii">Servicii</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#experiente">Experiențe</a></li>
+    <li><a href="#despre">Despre</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Disponibil pentru comenzi 2026</div>
+    <h1 class="hero-title">
+      SURPRINDE<br>
+      <span class="outline">MOMENTUL</span><br>
+      SPUNE<br>
+      POVESTEA
+    </h1>
+    <p class="hero-desc">
+      Portrete, evenimente & producție video care lasă o urmă. Vizualuri puternice pentru oameni care refuză să fie uitați.
+    </p>
+    <a href="#contact" class="hero-cta">
+      Rezervă o ședință
+      <span>→</span>
+    </a>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-img-placeholder">
+      <div class="hero-img-inner">
+        <div class="hero-img-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <span style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:white;">Poza ta here</span>
+      </div>
+      <div class="hero-counter">
+        <div class="hero-counter-num">70+</div>
+        <div class="hero-counter-label">Proiecte finalizate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Fotografie Portret <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Reortaje <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Producție Video <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Evenimente <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Botezuri <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Fotografii Comerciale <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Fotografie Portret <span class="marquee-dot"></span></div>
+    <div class="marquee-item">VOX-uri <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Producție Video <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Evenimente <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Botezuri <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Fotografii Comerciale <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="servicii">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-tag">Ce ofer</div>
+      <h2 class="section-title">SERVICII</h2>
+    </div>
+    <a href="#contact" class="section-link">Cere o ofertă →</a>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon-line"></div>
+      <div class="service-name">Fotografie Portret</div>
+      <p class="service-desc">
+        Portrete individuale, de cuplu și de familie care surprind esența ta. Studio sau în locații. Fiecare ședință este gândită să te facă să arăți și să te simți extraordinar.
+      </p>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon-line"></div>
+      <div class="service-name">Botezuri & Evenimente</div>
+      <p class="service-desc">
+        Acoperire completă a celor mai importante momente. Povești candide și fotografii editoriale unite într-un album atemporal la care vei reveni toată viața.
+      </p>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-icon-line"></div>
+      <div class="service-name">Producție Video</div>
+      <p class="service-desc">
+        Scurtmetraje cinematice, clipuri nupțiale și conținut de brand. De la concept la montaj final — șlefuit, emoțional, creat să oprească scroll-ul.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="galerie">
+  <div class="gallery-header reveal">
+    <div class="section-tag">Lucrări selectate</div>
+    <h2 class="section-title">GALERIE</h2>
+  </div>
+
+  <div class="gallery-grid reveal">
+    <div class="gallery-item g1">
+      <div class="gallery-placeholder gp-dark">
+        <div class="gp-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><img src="photos/portret2.jpg" alt=""></svg>
+        </div>
+      </div>
+      <div class="g-label">Portrete — Serie</div>
+    </div>
+    <div class="gallery-item g2">
+      <div class="gallery-placeholder gp-mid">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Ședință de cuplu</div>
+    </div>
+    <div class="gallery-item g3">
+      <div class="gallery-placeholder gp-light">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Film nuntă</div>
+    </div>
+    <div class="gallery-item g4">
+      <div class="gallery-placeholder gp-mid">
+        <div class="gp-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Portrete editoriale</div>
+    </div>
+    <div class="gallery-item g5">
+      <div class="gallery-placeholder gp-dark">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Evenimente — Familie</div>
+    </div>
+    <div class="gallery-item g6">
+      <div class="gallery-placeholder gp-light">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Trupa muzicală</div>
+    </div>
+    <div class="gallery-item g7">
+      <div class="gallery-placeholder gp-mid">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Botez</div>
+    </div>
+    <div class="gallery-item g8">
+      <div class="gallery-placeholder gp-dark">
+        <div class="gp-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        </div>
+      </div>
+      <div class="g-label">Fotografie comercială</div>
+    </div>
+  </div>
+
+  <div class="gallery-cta-row reveal">
+    <a href="#contact" class="btn-outline">Vezi portofoliu complet →</a>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experiente">
+  <div class="experience-header reveal">
+    <div class="section-tag">Unde am fotografiat</div>
+    <h2 class="section-title">EXPERIENȚE</h2>
+  </div>
+
+  <div class="exp-grid">
+    <div class="exp-card reveal">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="exp-title">Centrul de Tineret Municipal</div>
+      <div class="exp-client">Voluntariat</div>
+      <p class="exp-desc">Peste 50 de evenimente fotografiate ca voluntar — concerte, festivaluri, activități pentru tineri. O școală incredibilă de fotografie de eveniment în condiții reale.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-1">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      </div>
+      <div class="exp-title">Fotografie Comercială</div>
+      <div class="exp-client">Orange Romania — Internship</div>
+      <p class="exp-desc">Internship oficial la Orange Romania unde am fotografiat magazine din toată țara. Experiență profesională intensă în fotografia comercială și de brand la scară națională.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </div>
+      <div class="exp-title">Fotografie pentru Trupă</div>
+      <div class="exp-client">Muzică</div>
+      <p class="exp-desc">Sesiuni foto profesionale pentru o trupă muzicală — portrete artistice, fotografii de presă și conținut vizual pentru promovare online și fizică.</p>
+    </div>
+    <div class="exp-card reveal">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <div class="exp-title">Botezuri</div>
+      <div class="exp-client">Evenimente de Familie</div>
+      <p class="exp-desc">Două botezuri fotografiate cu atenție și grijă față de fiecare detaliu — momentele timide, emoțiile familiei și bucuria autentică surprinse pentru eternitate.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-1">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div class="exp-title">Portrete Individuale</div>
+      <div class="exp-client">Ședințe personale</div>
+      <p class="exp-desc">Aproximativ 10 sesiuni de portrete individuale — de la profesioniști care au nevoie de poze de profil, la portrete artistice care surprind personalitatea unică a fiecărui om.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <div class="exp-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e03d1a" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="exp-title">Evenimente Diverse</div>
+      <div class="exp-client">Tineret & Comunitate</div>
+      <p class="exp-desc">O varietate bogată de tipuri de evenimente acoperite: competiții, spectacole, activități comunitare — flecare proiect a adăugat o nouă perspectivă în bagajul vizual.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="despre">
+  <div class="about-img-wrap reveal">
+    <div class="about-img-box">
+      <div class="gallery-placeholder gp-dark" style="height:100%;">
+        <div class="gp-icon" style="opacity:0.22;">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:white;">Poza ta here</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-accent-box"></div>
+    <div class="about-stats">
+      <div class="stat-box">
+        <div class="stat-num" data-target="50">0</div>
+        <div class="stat-label">Evenimente fotografiate</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" data-target="70">0</div>
+        <div class="stat-label">Proiecte totale</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" data-target="10">0</div>
+        <div class="stat-label">Sesiuni portret</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Clienți mulțumiți</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-content reveal">
+    <div class="section-tag">Omul din spatele obiectivului</div>
+    <h2 class="section-title">DESPRE<br>MINE</h2>
+    <p class="about-body">
+      Sunt fotograf și videograf din [Orașul tău], obsedat de surprinderea emoțiilor autentice. Am început prin voluntariat la Centrul de Tineret Municipal, unde am fotografiat peste 50 de evenimente — o școală extraordinară care m-a format ca profesionist.
+    </p>
+    <p class="about-body">
+      De la internship-ul la Orange Romania unde am cutreierat toată țara fotografiind magazine, până la nunți, botezuri, portrete și sesiuni pentru trupe muzicale — fiecare proiect m-a îmbogățit vizual și uman.
+    </p>
+    <a href="#contact" class="hero-cta" style="margin-top:1rem;">
+      Hai să lucrăm împreună →
+    </a>
+    <div class="about-sig">Nicu Malcoci.</div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="process-header reveal">
+    <div class="section-tag" style="display:inline-block;">Cum funcționează</div>
+    <h2 class="section-title">PROCESUL</h2>
+  </div>
+
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-dot">01</div>
+      <div class="step-title">Discuție Inițială</div>
+      <p class="step-desc">Vorbim despre viziunea ta, stilul și obiectivele tale. Fără presiune — o conversație simplă ca să vedem dacă ne potrivim.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-dot">02</div>
+      <div class="step-title">Planificare</div>
+      <p class="step-desc">Locații, mood boards, liste de cadre. Fiecare detaliu pus la punct înainte de ziua ședinței foto.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-dot">03</div>
+      <div class="step-title">Ședința</div>
+      <p class="step-desc">Vii, fii tu însuți. Eu mă ocup de tot — lumină, direcție, timing. Tu trebuie doar să exiști.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-dot">04</div>
+      <div class="step-title">Livrarea</div>
+      <p class="step-desc">Galerie editată sau video final livrat în 2–3 săptămâni. Gata de distribuit și distribuit cu lumea.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-header reveal">
+    <div class="section-tag">Cuvintele clienților</div>
+    <h2 class="section-title">CE SPUN EI</h2>
+  </div>
+
+  <div class="testimonials-track reveal">
+    <div class="testimonials-inner" id="testimonialSlider">
+      <div class="testimonial-card">
+        <div class="t-quote">"</div>
+        <p class="t-text">Nu m-am simțit niciodată confortabil în fața camerei, dar ședința de portrete a schimbat asta complet. Pozele arată ca dintr-o revistă. Profesionalism și răbdare extraordinară.</p>
+        <div class="t-author">Alexandru D.</div>
+        <div class="t-role">Client portrete</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-quote">"</div>
+        <p class="t-text">A fotografiat trupa noastră la un concert stradal și rezultatele au depășit orice așteptare. Știe exact cum să surprindă energia și emoția unui moment muzical. Vom colabora din nou cu siguranță.</p>
+        <div class="t-author">Radu M.</div>
+        <div class="t-role">Trupă muzicală</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-quote">"</div>
+        <p class="t-text">Botezul fetiței noastre a fost imortalizat frumos și cu multă gingășie. Fiecare emoție a fost surprinsă — lacrimile de bucurie, îmbrățișările, momentele spontane. Am rămas mulțumiți.</p>
+        <div class="t-author">Ioana & Mihai T.</div>
+        <div class="t-role">Botez, 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="testimonial-controls reveal">
+    <button class="t-btn" id="tPrev">←</button>
+    <button class="t-btn" id="tNext">→</button>
+    <div class="t-indicators" id="tIndicators"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-left reveal">
+    <div class="section-tag">Hai să vorbim</div>
+    <h2 class="contact-title">REZERVĂ O ȘEDINȚĂ</h2>
+    <p class="contact-desc">Gata să creăm ceva de neuitat? Trimite-mi un mesaj și îți voi răspunde în maxim 24 de ore.</p>
+    <div class="contact-email">nicu.malcoci@icloud.com</div>
+  </div>
+
+  <div class="reveal">
+    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
+      <input type="text" class="form-input" placeholder="Numele tău" required>
+      <input type="email" class="form-input" placeholder="Adresă email" required>
+      <select class="form-input" required style="cursor:pointer; appearance:none;">
+        <option value="" disabled selected>Tip de ședință</option>
+        <option>Fotografie Portret</option>
+        <option>Nuntă & Evenimente</option>
+        <option>Botez</option>
+        <option>Producție Video</option>
+        <option>Trupă / Artist</option>
+        <option>Fotografie Comercială</option>
+        <option>Altele</option>
+      </select>
+      <textarea class="form-input" placeholder="Spune-mi despre proiectul tău…" required></textarea>
+      <button type="submit" class="btn-dark">Trimite mesajul →</button>
+    </form>
+    <div class="form-success" id="formSuccess">
+      <div class="form-success-icon">✓</div>
+      <h3>Mesaj trimis!</h3>
+      <p>Îți voi răspunde în maxim 24 de ore.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Vizuale.</a>
+  <div class="footer-copy">© 2026 — Toate drepturile rezervate</div>
+  <div class="footer-socials">
+    <a href="#">Instagram</a>
+    <a href="#">Facebook</a>
+    <a href="#">Vimeo</a>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX  = 0, ringY  = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top  = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.10;
+  ringY += (mouseY - ringY) * 0.10;
+  ring.style.left = ringX + 'px';
+  ring.style.top  = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .gallery-item, .service-card, .exp-card, .stat-box, .process-step')
+  .forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+  });
+
+// ─── NAV SCROLL ───────────────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── MOBILE MENU ──────────────────────────────────────────
+const hamburger   = document.getElementById('hamburger');
+const mobileMenu  = document.getElementById('mobileMenu');
+
+function toggleMenu() {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+}
+function closeMobileMenu() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── SCROLL REVEAL ────────────────────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ─── COUNTER ANIMATION ────────────────────────────────────
+const counterEls = document.querySelectorAll('[data-target]');
+let countersStarted = false;
+
+function animateCounters() {
+  counterEls.forEach(el => {
+    const target = +el.getAttribute('data-target');
+    const suffix = el.textContent.includes('+') ? '+' : '';
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = Math.floor(current) + '+';
+    }, 20);
+  });
+}
+
+const aboutSection = document.querySelector('.about');
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !countersStarted) {
+      countersStarted = true;
+      animateCounters();
+    }
+  });
+}, { threshold: 0.3 });
+if (aboutSection) counterObserver.observe(aboutSection);
+
+// ─── TESTIMONIAL SLIDER ───────────────────────────────────
+const slider      = document.getElementById('testimonialSlider');
+const cards       = document.querySelectorAll('.testimonial-card');
+const indicators  = document.getElementById('tIndicators');
+const prevBtn     = document.getElementById('tPrev');
+const nextBtn     = document.getElementById('tNext');
+let current = 0;
+let autoplay;
+
+// Build dots
+cards.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 't-dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goTo(i));
+  indicators.appendChild(dot);
+});
+
+function goTo(n) {
+  current = (n + cards.length) % cards.length;
+  slider.style.transform = `translateX(-${current * 100}%)`;
+  document.querySelectorAll('.t-dot').forEach((d, i) =>
+    d.classList.toggle('active', i === current)
+  );
+}
+
+prevBtn.addEventListener('click', () => { goTo(current - 1); resetAutoplay(); });
+nextBtn.addEventListener('click', () => { goTo(current + 1); resetAutoplay(); });
+
+function startAutoplay() { autoplay = setInterval(() => goTo(current + 1), 5000); }
+function resetAutoplay()  { clearInterval(autoplay); startAutoplay(); }
+startAutoplay();
+
+// ─── CONTACT FORM ─────────────────────────────────────────
+function handleSubmit(e) {
+  e.preventDefault();
+  const form    = document.getElementById('contactForm');
+  const success = document.getElementById('formSuccess');
+  form.style.display = 'none';
+  success.classList.add('show');
+  setTimeout(() => {
+    success.classList.remove('show');
+    form.style.display = 'flex';
+    form.reset();
+  }, 6000);
+}
+
+// ─── PARALLAX HERO ────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle) {
+    const scrollY = window.scrollY;
+    heroTitle.style.transform = `translateY(${scrollY * 0.18}px)`;
+    heroTitle.style.opacity = 1 - scrollY / 600;
+  }
+});
+</script>
+</body>
+</html>
